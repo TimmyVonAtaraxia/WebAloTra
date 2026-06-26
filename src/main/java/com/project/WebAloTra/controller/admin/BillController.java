@@ -103,8 +103,21 @@ public class BillController {
 
         Page<BillDtoInterface> bills;
 
-        // ✅ Nếu là vendor → chỉ lấy bill theo chi nhánh
+        // ✅ Nếu là STAFF → chỉ lấy bill theo chi nhánh được gán
         if (authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(r -> r.getAuthority().equals("ROLE_STAFF"))) {
+
+            String email = authentication.getName();
+            Long branchId = accountRepository.findBranchIdByEmail(email)
+                    .orElseThrow(() -> new RuntimeException("Không tìm thấy chi nhánh cho staff: " + email));
+
+            bills = billService.findByBranchId(branchId, pageable);
+            model.addAttribute("isStaff", true);
+            model.addAttribute("isVendor", false);
+            model.addAttribute("branchId", branchId);
+
+        // ✅ Nếu là VENDOR → chỉ lấy bill theo chi nhánh được gán
+        } else if (authentication != null && authentication.getAuthorities().stream()
                 .anyMatch(r -> r.getAuthority().equals("ROLE_VENDOR"))) {
 
             String email = authentication.getName();
@@ -113,6 +126,7 @@ public class BillController {
 
             bills = billService.findByBranchId(branchId, pageable);
             model.addAttribute("isVendor", true);
+            model.addAttribute("isStaff", false);
             model.addAttribute("branchId", branchId);
 
         } else {
@@ -131,6 +145,7 @@ public class BillController {
                 bills = billService.findAll(pageable);
             }
             model.addAttribute("isVendor", false);
+            model.addAttribute("isStaff", false);
         }
 
         model.addAttribute("items", bills);

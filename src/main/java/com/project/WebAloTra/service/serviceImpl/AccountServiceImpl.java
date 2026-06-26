@@ -17,6 +17,7 @@ import com.project.WebAloTra.exception.ShopApiException;
 import com.project.WebAloTra.repository.AccountRepository;
 import com.project.WebAloTra.repository.AddressShippingRepository;
 import com.project.WebAloTra.repository.CustomerRepository;
+import com.project.WebAloTra.repository.RoleRepository;
 import com.project.WebAloTra.service.AccountService;
 import com.project.WebAloTra.utils.UserLoginUtil;
 
@@ -34,6 +35,9 @@ public class AccountServiceImpl implements AccountService {
 
     @Autowired
     private AddressShippingRepository addressShippingRepository;
+
+    @Autowired
+    private RoleRepository roleRepository;
 
     @Autowired
     PasswordEncoder passwordEncoder;
@@ -85,8 +89,8 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public Account changeRole(String email, Long roleId) {
         Account account = accountRepository.findByEmail(email);
-        Role role = new Role();
-        role.setId(roleId);
+        Role role = roleRepository.findById(roleId)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy role với ID: " + roleId));
         account.setRole(role);
         return accountRepository.save(account);
     }
@@ -149,6 +153,15 @@ public class AccountServiceImpl implements AccountService {
                 .filter(acc -> acc.getBranch() == null 
                         && acc.getRole() != null 
                         && "ROLE_VENDOR".equalsIgnoreCase(acc.getRole().getName().name()))
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    @Override
+    public List<Account> getStaffAccountsWithoutBranch() {
+        return accountRepository.findAll().stream()
+                .filter(acc -> acc.getBranch() == null
+                        && acc.getRole() != null
+                        && "ROLE_STAFF".equalsIgnoreCase(acc.getRole().getName().name()))
                 .collect(java.util.stream.Collectors.toList());
     }
 

@@ -66,7 +66,7 @@
                     <th>Địa Chỉ</th>
                     <th>Số Điện Thoại</th>
                     <th>Email</th>
-                    <th>Vendor Account</th>
+                    <th>Tài khoản thuộc Chi nhánh</th>
                     <th>Trạng Thái</th>
                     <th>Thao Tác</th>
                 </tr>
@@ -79,9 +79,9 @@
                     <td th:text="${branch.phone}"></td>
                     <td th:text="${branch.email}"></td>
                     <td>
-                        <span th:if="${branch.vendorAccount != null}" class="badge bg-success"
-                              th:text="${branch.vendorAccount.email}"></span>
-                        <span th:unless="${branch.vendorAccount != null}" class="badge bg-warning">Chưa gán</span>
+                        <span th:if="${branch.accounts != null and not #lists.isEmpty(branch.accounts)}" class="badge bg-success"
+                              th:text="${#lists.size(branch.accounts)} + ' tài khoản'"></span>
+                        <span th:if="${branch.accounts == null or #lists.isEmpty(branch.accounts)}" class="badge bg-warning">Chưa gán</span>
                     </td>
                     <td>
                         <span th:if="${branch.isActive}" class="badge bg-success">Hoạt động</span>

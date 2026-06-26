@@ -114,12 +114,18 @@ public class AuthController {
         customerRepository.save(customer);
         accountService.save(account);
 
-        // ✅ Gửi OTP xác thực email
-        verificationCodeService.createVerificationCode(account.getEmail());
-        redirectAttributes.addFlashAttribute("email", account.getEmail()); // 👈 thêm dòng này
+        try {
+            // ✅ Gửi OTP xác thực email
+            verificationCodeService.createVerificationCode(account.getEmail());
+            redirectAttributes.addFlashAttribute("email", account.getEmail());
 
-        redirectAttributes.addFlashAttribute("success", "Đăng ký thành công! Vui lòng kiểm tra email để xác thực tài khoản.");
-        return "redirect:/verify-otp";
+            redirectAttributes.addFlashAttribute("success", "Đăng ký thành công! Vui lòng kiểm tra email để xác thực tài khoản.");
+            return "redirect:/verify-otp";
+        } catch (Exception e) {
+            System.err.println("Lỗi gửi email OTP: " + e.getMessage());
+            redirectAttributes.addFlashAttribute("success", "Đăng ký thành công! (Bỏ qua OTP do lỗi Mail Server)");
+            return "redirect:/user-login";
+        }
     }
 
 

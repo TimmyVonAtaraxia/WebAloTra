@@ -33,4 +33,6 @@ public interface AccountService {
     List<Account> getAccountsWithoutBranch();
     
     List<Account> getVendorAccountsWithoutBranch();
+
+    List<Account> getStaffAccountsWithoutBranch();
 }

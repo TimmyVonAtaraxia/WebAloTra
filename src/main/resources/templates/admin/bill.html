@@ -15,6 +15,16 @@
 
     <h4>Quản lý hóa đơn</h4>
 
+    <!-- ✅ Thông báo phạm vi chi nhánh - chỉ hiển thị khi STAFF đăng nhập -->
+    <div class="alert alert-info d-flex align-items-center py-2 mb-3"
+         th:if="${isStaff == true}" role="alert">
+        <i class="fas fa-store-alt mr-2"></i>
+        <span>
+            Đang hiển thị hóa đơn của chi nhánh:&nbsp;
+            <strong th:text="${branchName != null ? branchName : 'Chi nhánh của bạn'}">Chi nhánh</strong>
+        </span>
+    </div>
+
     <form th:action="@{/admin/bill-list}" method="GET" id="form-search">
         <div class="my-3">
             <div class="form-row">

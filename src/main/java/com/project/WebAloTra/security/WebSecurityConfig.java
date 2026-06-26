@@ -62,24 +62,34 @@ public class WebSecurityConfig {
 
 					// Quyền của User và Vendor (User chức năng cơ bản, Vendor có thêm các chức năng
 					// shop)
-					.antMatchers("/profile/**", "/orders/**", "/checkout/**", "/comment/**", "/discount/**",
-							"/favorite/**", "/cart/**", "/payment/**", "/history/**")
-					.hasAnyRole("USER", "VENDOR", "ADMIN")
+					.antMatchers("/profile", "/profile/**", "/orders", "/orders/**", "/checkout", "/checkout/**", "/comment/**", "/discount/**",
+							"/favorite/**", "/cart", "/cart/**", "/payment/**", "/history", "/history/**")
+					.hasAnyRole("USER", "VENDOR", "ADMIN", "STAFF")
 
-					// Chức năng admin & vendor dùng chung (shop, sản phẩm, đơn hàng, hóa đơn, doanh
-					// thu, size, brand, bill-return, discount)
-					.antMatchers("/admin/thong-ke-doanh-thu", "/admin/bill-list", "/admin/chi-tiet-san-pham/**",
+					// Chức năng admin, vendor và staff dùng chung (POS, xử lý đơn hàng)
+					.antMatchers("/admin/pos", "/admin/generate-pdf/**", "/admin/bill-list", 
+							"/admin/update-bill-status/**", "/admin/getbill-detail/**")
+					.hasAnyRole("VENDOR", "ADMIN", "STAFF")
+
+					// Chức năng admin & vendor dùng chung (shop, sản phẩm, đơn hàng, hóa đơn, size, brand, bill-return, discount)
+					.antMatchers("/admin/chi-tiet-san-pham/**",
 							"/admin/product/**", "/admin/product-all", "/admin/product-create", "/admin/brand-all",
 							"/admin/brand-create", "/admin/brand-detail/**", "/admin/size-all", "/admin/size-create",
 							"/admin/size-detail/**", "/admin/color-list", "/admin/color-create", "/admin/edit-color/**",
-							"/admin/pos", "/admin/generate-pdf/**", "/admin-only/bill-return",
+							"/admin-only/bill-return",
 							"/admin-only/bill-return-create", "/admin-only/bill-return-detail/**",
 							"/admin-only/product-discount", "/admin-only/product-discount-create")
 					.hasAnyRole("VENDOR", "ADMIN")
 
+					// Chức năng riêng của Vendor
+					.antMatchers("/vendor-page/**").hasAnyRole("VENDOR", "ADMIN")
+
 					// Các chức năng chỉ dành cho ADMIN (quản lý user, danh mục, vận chuyển, chiết
 					// khấu app, giảm phí vận chuyển,...)
 					.antMatchers("/admin/**", "/management/**", "/system/**").hasRole("ADMIN")
+
+					// Chức năng dành riêng cho STAFF
+					.antMatchers("/staff/**").hasRole("STAFF")
 
 					// Các request khác thì cho phép (để login form không bị chặn)
 					.anyRequest().permitAll()
@@ -87,7 +97,7 @@ public class WebSecurityConfig {
 					.and().formLogin().loginPage("/user-login") // trang login
 					.loginProcessingUrl("/user_login") // action form login
 					.usernameParameter("email") // dùng email làm username
-					.defaultSuccessUrl("/", true) // chuyển về trang chủ sau khi login
+					.successHandler(successHandler()) // sử dụng CustomAuthSuccessHandler
 					.permitAll().and().logout().logoutUrl("/user_logout").logoutSuccessUrl("/").permitAll().and()
 					.rememberMe().key("AbcDefgHijklmnOp_123456789").rememberMeParameter("remember-me")
 					.tokenValiditySeconds(7 * 24 * 60 * 60);
@@ -98,9 +108,7 @@ public class WebSecurityConfig {
 
 		@Bean
 		public AuthenticationSuccessHandler successHandler() {
-			SavedRequestAwareAuthenticationSuccessHandler handler = new SavedRequestAwareAuthenticationSuccessHandler();
-			handler.setDefaultTargetUrl("/");
-			return handler;
+			return new CustomAuthSuccessHandler();
 		}
 
 		@Bean

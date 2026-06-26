@@ -50,7 +50,6 @@ public class AccountBranchServiceImpl implements AccountBranchService {
 
             // Liên kết 2 chiều
             account.setBranch(branch);
-            branch.setVendorAccount(account);
 
             account.setUpdateDate(LocalDateTime.now());
             branch.setUpdateDate(LocalDateTime.now());
@@ -89,7 +88,7 @@ public class AccountBranchServiceImpl implements AccountBranchService {
         Optional<Role> vendorRole = roleRepository.findByName("VENDOR");
         vendorRole.ifPresent(account::setRole);
 
-        savedBranch.setVendorAccount(account);
+        vendorRole.ifPresent(account::setRole);
 
         accountRepository.save(account);
         branchRepository.save(savedBranch);
@@ -116,7 +115,7 @@ public class AccountBranchServiceImpl implements AccountBranchService {
             Branch branch = account.getBranch();
 
             if (branch != null) {
-                branch.setVendorAccount(null);
+                // branch.setVendorAccount(null); // Bỏ vì OneToMany
                 branchRepository.save(branch);
             }
 
@@ -140,7 +139,6 @@ public class AccountBranchServiceImpl implements AccountBranchService {
         branch.setActive(true);
         branch.setCreateDate(LocalDateTime.now());
         branch.setUpdateDate(LocalDateTime.now());
-        branch.setVendorAccount(account);
 
         Branch savedBranch = branchRepository.save(branch);
         account.setBranch(savedBranch);
